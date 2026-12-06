@@ -1,0 +1,45 @@
+groups:
+  - name: securedev-seguridad
+    rules:
+      - alert: SecureDevAppCaida
+        expr: up{job="securedev-app"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "La app SecureDev no responde"
+          description: "Prometheus no puede recolectar métricas de securedev-app desde hace 1 minuto."
+
+      - alert: IntentoXSSDetectado
+        expr: increase(securedev_security_events_total{type="xss_attempt"}[5m]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "Intentos de XSS detectados"
+          description: "{{ $value | printf \"%.0f\" }} intentos de XSS en los últimos 5 minutos."
+
+      - alert: IntentoSQLiDetectado
+        expr: increase(securedev_security_events_total{type="sqli_attempt"}[5m]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "Intentos de SQL Injection detectados"
+          description: "{{ $value | printf \"%.0f\" }} intentos de SQLi en los últimos 5 minutos."
+
+      - alert: PosibleEscaneoDeVulnerabilidades
+        expr: increase(securedev_security_events_total{type="recon_404"}[5m]) > 20
+        labels: {severity: warning}
+        annotations:
+          summary: "Posible escaneo/reconocimiento"
+          description: "Más de 20 rutas inexistentes solicitadas en 5 minutos."
+
+      - alert: TasaDeErrores5xxAlta
+        expr: sum(rate(securedev_http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(securedev_http_requests_total[5m])), 0.001) > 0.05
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Más del 5% de respuestas con error 5xx"
+
+      - alert: LatenciaAlta
+        expr: histogram_quantile(0.95, sum by (le) (rate(securedev_http_request_duration_seconds_bucket[5m]))) > 0.5
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Latencia p95 superior a 500 ms"
