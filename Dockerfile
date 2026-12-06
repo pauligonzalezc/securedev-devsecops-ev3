@@ -1,5 +1,5 @@
 # Imagen de producción de la app SecureDev (versión corregida).
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 LABEL org.opencontainers.image.title="securedev-app" \
       org.opencontainers.image.description="App Flask corregida - EV3 OCY1102"
