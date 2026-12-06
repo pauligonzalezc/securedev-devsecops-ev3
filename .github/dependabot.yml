@@ -1,0 +1,50 @@
+# Dependabot: gestión automática de dependencias y parches de seguridad.
+# Crea Pull Requests que pasan por el pipeline de Jenkins (pruebas, Bandit,
+# pip-audit y ZAP) antes de integrarse, para verificar que la actualización
+# no introduce nuevas vulnerabilidades ni rompe la aplicación.
+version: 2
+updates:
+  # Dependencias Python de la app y de las herramientas del pipeline
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "08:00"
+      timezone: "America/Santiago"
+    open-pull-requests-limit: 10
+    labels: ["dependencias", "seguridad"]
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+    groups:
+      # Flask, Werkzeug, Jinja2, etc. son interdependientes: se actualizan
+      # juntas en un solo PR para que el pipeline las pruebe en conjunto.
+      dependencias-python:
+        patterns: ["*"]
+
+  # Imagen base del Dockerfile de la app (python:3.12-slim)
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencias", "docker"]
+    commit-message:
+      prefix: "deps(docker)"
+
+  # Imagen de Jenkins
+  - package-ecosystem: "docker"
+    directory: "/jenkins"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencias", "docker"]
+    commit-message:
+      prefix: "deps(jenkins)"
+
+  # Imágenes de Prometheus y Grafana en docker-compose.yml
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencias", "docker"]
+    commit-message:
+      prefix: "deps(compose)"
