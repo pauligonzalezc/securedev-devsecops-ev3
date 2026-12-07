@@ -49,12 +49,15 @@ Se refresca cada 10 s.
 
 ## 6. Registro de incidentes (simulación de laboratorio)
 
-Generados con `scripts/simular_incidentes.sh` contra `localhost`:
+Fecha: 6-12-2026, hora de Chile (UTC-3), según el historial de alertas de Prometheus.
+La simulación se generó con `scripts/simular_incidentes.sh` contra `localhost`.
 
 | Fecha/hora | Alerta | Evidencia | Clasificación | Acción tomada |
 |---|---|---|---|---|
-| _completar_ | IntentoXSSDetectado | 5 eventos `xss_attempt` | Intento bloqueado (payload escapado) | Revisión de logs; sin impacto; se confirma que la salida está escapada |
-| _completar_ | IntentoSQLiDetectado | 4 eventos `sqli_attempt` | Intento sin impacto | Revisión de logs; la app no usa base de datos y el payload se muestra escapado como texto |
-| _completar_ | PosibleEscaneoDeVulnerabilidades | 30 respuestas 404 a rutas sensibles (`.env`, `.git/config`, `wp-login.php`…) | Reconocimiento | En producción: bloqueo de la IP de origen |
-| _completar_ | (sin alerta, evento) | 1 `input_too_long` → HTTP 400 | Entrada rechazada | Ninguna adicional |
-| _completar_ | SecureDevAppCaida (opcional) | `up=0` | Disponibilidad | `docker start securedev-app`; verificación de `up=1` |
+| 22:10, 22:20 y 22:35 | IntentoXSSDetectado, IntentoSQLiDetectado, PosibleEscaneoDeVulnerabilidades | Picos de `recon_404`, `xss_attempt` y `sqli_attempt` desde 172.18.0.7 (contenedor ZAP) en los builds #1, #3 y #4 | Escaneo autorizado (DAST del pipeline) | Se verifica que el origen es el contenedor de OWASP ZAP; sin acción. Mejora: silenciar alertas durante la ventana DAST |
+| 22:42 | IntentoXSSDetectado | 1 `xss_attempt` (prueba manual en el navegador) | Prueba de verificación | Se confirma que el payload se muestra como texto |
+| 22:47:19 (alerta 22:47:51) | IntentoXSSDetectado | 5 eventos `xss_attempt` | Intento bloqueado (payload escapado) | Revisión de logs; sin impacto; se confirma que la salida está escapada |
+| 22:47:19 (alerta 22:47:51) | IntentoSQLiDetectado | 4 eventos `sqli_attempt` | Intento sin impacto | Revisión de logs; la app no usa base de datos y el payload se muestra escapado como texto |
+| 22:47:19 (alerta 22:47:51) | PosibleEscaneoDeVulnerabilidades | 30 respuestas 404 a rutas sensibles (`.env`, `.git/config`, `wp-login.php`…) | Reconocimiento | En producción: bloqueo de la IP de origen |
+| 22:47:20 | (sin alerta, evento) | 1 `input_too_long` → HTTP 400 | Entrada rechazada | Ninguna adicional |
+| 22:49:44 (alerta 22:51:06) | SecureDevAppCaida (prueba) | `up=0` tras `docker stop securedev-app` | Disponibilidad | 22:51:34 `docker start securedev-app`; 22:51:50 `up=1` |

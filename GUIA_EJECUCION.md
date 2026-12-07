@@ -116,7 +116,11 @@ Deben aparecer `jenkins`, `prometheus` y `grafana` en estado *running*.
    y gunicorn 21.2.0. Así funciona el *quality gate*: no se despliega
    software con CVE conocidas.
 
-📸 **[S-7]** *Stage View* del build #1 con la etapa SCA en rojo.
+> En el **build #1** Jenkins recién registra los parámetros del job, así que esa primera
+> ejecución solo advierte de las vulnerabilidades. Lanza un segundo build (**Build with Parameters**
+> con `FAIL_ON_VULN_DEPS` marcado): ahí la etapa SCA sí bloquea.
+
+📸 **[S-7]** *Stage View* del build #2 con la etapa SCA en rojo.
 📸 **[S-8]** *Console Output* mostrando la tabla de pip-audit (Name / Version / ID / Fix Versions).
 📸 **[S-9]** *Console Output* de la etapa SAST: Bandit informa **0 hallazgos** tanto en
 `vulnerable/` como en `app/` (no detecta el XSS; por eso existe la etapa ZAP).

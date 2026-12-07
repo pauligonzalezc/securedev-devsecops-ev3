@@ -13,8 +13,8 @@ ciclo DevSecOps: despliegue, escaneo dinámico con OWASP ZAP y monitorización c
 |---|---|---|---|---|---|
 | R1 | Revisión manual de código | Desarrollo | Code review guiado por OWASP Top 10 / CWE | (previa al commit) | Este documento |
 | R2 | Pruebas unitarias de seguridad | Desarrollo / CI | pytest (9 casos, 4 con payloads XSS) | Pruebas unitarias | `reports/junit.xml` |
-| R3 | Análisis estático (SAST) | CI | Bandit 1.8.6 | SAST - Bandit | `reports/bandit/*.json, *.html` |
-| R4 | Análisis de composición (SCA) | CI | pip-audit 2.9.0 + Dependabot | SCA - pip-audit | `reports/sca/pip-audit.json`, SBOM |
+| R3 | Análisis estático (SAST) | CI | Bandit 1.9.4 | SAST - Bandit | `reports/bandit/*.json, *.html` |
+| R4 | Análisis de composición (SCA) | CI | pip-audit 2.10.1 + Dependabot | SCA - pip-audit | `reports/sca/pip-audit.json`, SBOM |
 | R5 | Análisis dinámico (DAST) | Pre-producción | OWASP ZAP full scan | DAST - OWASP ZAP | `reports/zap/*.html, *.json` |
 | R6 | Hardening de contenedor | Despliegue | Dockerfile no-root, read-only, cap-drop | Build / Deploy | `Dockerfile`, `Jenkinsfile` |
 | R7 | Monitorización continua | Operación | Prometheus + Grafana + alertas | Monitorización | Dashboard y `/alerts` |
@@ -56,6 +56,6 @@ pip-audit sobre el `requirements.txt` inicial detectó **19 vulnerabilidades en 
 | Flask | 2.2.2 | 2 | 3.1.3 | 3.1.3 |
 | Werkzeug | 2.2.2 | 10 | 3.1.9 | 3.1.9 |
 | Jinja2 | 3.1.2 | 5 | 3.1.6 | 3.1.6 |
-| gunicorn | 21.2.0 | 2 | 22.0.0 | 23.0.0 |
+| gunicorn | 21.2.0 | 2 | 22.0.0 | 27.0.1 |
 
 El detalle por ID (PYSEC-…) queda en `reports/sca/pip-audit.json` y en `reports/trazabilidad.md` de cada build.
